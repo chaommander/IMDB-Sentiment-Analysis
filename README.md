@@ -167,5 +167,3 @@ sentiment-analysis/
 ├── requirements.txt
 └── .gitignore
 ```
-├── requirements.txt
-└── .gitignore
