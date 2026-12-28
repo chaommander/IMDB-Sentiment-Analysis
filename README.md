@@ -1,73 +1,67 @@
-# IMDB Sentiment Analysis
+# IMDb Sentiment Analysis
 
-A project using natural language processing (NLP) to categorize IMDB movie reviews as either favorable or negative. By contrasting an LSTM neural network with a Logistic Regression model, this study investigates both conventional machine learning and deep learning techniques.
+A machine learning project comparing a TF-IDF + Logistic Regression
+classifier with a PyTorch LSTM for binary sentiment classification
+of IMDb movie reviews.
 
-## Overview
-
-Building a binary sentiment classifier that could recognize the sentiment conveyed in movie reviews was the aim of this project.
-
-Two methods were used and assessed:
-TF-IDF feature extraction is used in a conventional machine learning model called logistic regression.
-The LSTM is a recurrent neural network that processes word sequences and is built with PyTorch.
-
-To ensure a fair comparison, both models were assessed using the same training and validation split.
+The objective was to build, train, and evaluate both approaches,
+then compare their performance on unseen validation data.
 
 ## Dataset
 
-The project uses a dataset containing 50,000 IMDB movie reviews labeled as either positive or negative.
+The project uses the IMDb Dataset of 50K Movie Reviews, containing
+50,000 movie reviews labeled as either positive or negative.
 
-Each review is treated as a text classification sample, with its corresponding sentiment serving as the target label.
+The dataset is not included in this repository.
 
-## Data Preprocessing
+Place `IMDB_Dataset.csv` inside the `data/` directory before
+running the notebook.
 
-The following preprocessing steps were applied to the reviews:
+## Project Pipeline
 
-1. Removed HTML tags.
-2. Converted text to lowercase.
-3. Tokenized reviews using spaCy.
-4. Removed stop words.
-5. Split the dataset into training, validation, and test sets.
+### 1. Preprocessing
 
-The final split was:
+- Removed HTML tags from reviews.
+- Converted text to lowercase.
+- Tokenized reviews using spaCy.
+- Removed stop words.
+- Cached tokenized reviews using Joblib to avoid repeating
+  the expensive tokenization process.
 
-| Dataset | Samples | Percentage |
+### 2. Data Splitting
+
+The dataset was divided into three stratified subsets:
+
+| Split | Samples | Percentage |
 |---|---:|---:|
 | Training | 32,000 | 64% |
 | Validation | 8,000 | 16% |
-| Test | 10,000 | 20% |
+| Testing | 10,000 | 20% |
 
-The test set was kept separate during model development and used for the final evaluation.
+The validation set was used to compare the models.
+The test set was reserved for the final evaluation.
 
-## Models
+### 3. Models
 
-### 1. Logistic Regression
+**TF-IDF + Logistic Regression**
 
-The baseline model uses TF-IDF (Term Frequency-Inverse Document Frequency) to convert text into numerical features.
+- TF-IDF feature extraction
+- `min_df=5`
+- Logistic Regression with `max_iter=1000`
 
-The resulting feature vectors are passed into a Logistic Regression classifier to predict the sentiment of each review.
+**LSTM**
 
-**Configuration:**
-- Feature extraction: `TfidfVectorizer`
-- Minimum document frequency: `min_df=5`
-- Classifier: `LogisticRegression`
-- Maximum iterations: `1000`
+- Vocabulary constructed from training data
+- Embedding dimension: 250
+- LSTM hidden dimension: 128
+- Two output classes
+- Trained for five epochs using PyTorch
 
-### 2. Long Short-Term Memory (LSTM)
+## Results
 
-The second model uses an LSTM neural network implemented in PyTorch.
+### Validation Comparison
 
-Unlike the TF-IDF approach, the LSTM processes reviews as sequences of word indices. An embedding layer converts these indices into dense vector representations before they are passed through the recurrent network.
-
-**Architecture:**
-- Embedding layer: 250 dimensions
-- LSTM hidden size: 128
-- Fully connected output layer: 2 classes
-
-The output represents the two sentiment classes: negative and positive.
-
-## Model Comparison
-
-Both models were evaluated on the validation set.
+Both models were evaluated on the same validation set.
 
 | Metric | Logistic Regression | LSTM |
 |---|---:|---:|
@@ -77,15 +71,15 @@ Both models were evaluated on the validation set.
 | F1 Score | 89.14% | 86.12% |
 | ROC-AUC | 95.79% | 92.72% |
 
-Logistic Regression achieved better validation performance across all reported metrics.
+Logistic Regression outperformed the LSTM across all five
+validation metrics.
 
-Based on these results, Logistic Regression was selected for the final test evaluation.
+Based on these results, Logistic Regression was selected
+for final testing.
 
-## Final Test Results
+### Final Test Results — Logistic Regression
 
-The selected Logistic Regression model was evaluated on the held-out test set.
-
-| Metric | Result |
+| Metric | Score |
 |---|---:|
 | Accuracy | 89.34% |
 | Precision | 88.39% |
@@ -93,36 +87,46 @@ The selected Logistic Regression model was evaluated on the held-out test set.
 | F1 Score | 89.47% |
 | ROC-AUC | 96.03% |
 
-### Confusion Matrix
+**Confusion Matrix**
 
-```text
-                 Predicted
-                 Negative  Positive
+Rows represent actual labels; columns represent predicted labels.
 
-Actual Negative     4405       595
-Actual Positive      471      4529
-```
+| | Predicted Negative | Predicted Positive |
+|---|---:|---:|
+| Actual Negative | 4,405 | 595 |
+| Actual Positive | 471 | 4,529 |
 
-The model correctly classified 8,934 out of 10,000 reviews.
+The model correctly classified 8,934 out of 10,000 test reviews.
 
-## Evaluation Metrics
+## Error Analysis
 
-The following metrics were used to assess model performance:
+A small sample of false positives and false negatives from
+the validation set was inspected for both models.
 
-- **Accuracy:** The proportion of all predictions that were correct.
-- **Precision:** How many reviews predicted as positive were actually positive.
-- **Recall:** How many actual positive reviews the model successfully identified.
-- **F1 Score:** The harmonic mean of precision and recall.
-- **ROC-AUC:** Measures how effectively the model distinguishes between positive and negative reviews across classification thresholds.
+Several recurring patterns were observed:
 
-## Key Findings
+- Mixed positive and negative sentiment within the same review.
+- Strong sentiment words that did not represent the overall
+  opinion of the review.
+- Long reviews containing multiple arguments or changes in tone.
+- Sarcasm and irony.
+- Sentiment words referring to something other than the movie itself.
 
-- Logistic Regression outperformed the LSTM on the validation set.
-- The traditional TF-IDF approach achieved strong performance without requiring a neural network.
-- The final Logistic Regression model achieved 89.34% test accuracy and a 96.03% ROC-AUC.
-- The comparison demonstrated that a more complex neural architecture does not necessarily produce better results for every NLP task.
+These observations come from a limited sample of misclassified
+reviews and should not be interpreted as statistically established
+causes of model errors.
 
-## Technologies Used
+## Limitations
+
+- The task is limited to binary sentiment classification.
+- Sarcasm, irony, and mixed sentiment can be difficult to classify.
+- Removing stop words can remove important negation terms such
+  as "not", potentially weakening sentiment-related information.
+- Performance on reviews from other domains has not been evaluated.
+- The project is an experimental learning project and is not
+  intended as a deployed application.
+
+## Technologies
 
 - Python
 - Pandas
@@ -133,26 +137,34 @@ The following metrics were used to assess model performance:
 - Matplotlib
 - Joblib
 
-## Limitations
-
-- The classifier is limited to binary sentiment classification.
-- Sarcasm, ambiguous language, and context-dependent expressions may be difficult to classify correctly.
-- The models were evaluated on the available IMDB review dataset, so performance on reviews from other domains has not been established.
-- The project focuses on model development and evaluation rather than deployment.
-
 ## Future Improvements
 
-Potential extensions include:
+- Investigate the effect of preserving negation during preprocessing.
+- Explore n-gram configurations for TF-IDF.
+- Examine Logistic Regression feature importance.
+- Experiment with additional neural architectures.
 
-- Logistic Regression feature explainability using model coefficients.
-- Further LSTM experimentation.
-- Error analysis of incorrectly classified reviews.
-- A simple inference API for testing new reviews.
+## Reproducibility
 
-These are potential extensions rather than requirements for the completed baseline comparison.
+The notebook and dependency information are provided in this
+repository.
 
-## Conclusion
+The dataset must be obtained separately and placed in the
+`data/` directory before execution.
 
-This project provided an opportunity to explore the NLP pipeline, from text preprocessing and feature extraction to model training and evaluation.
+See the repository setup instructions for the required environment
+and execution steps.
 
-Comparing Logistic Regression with an LSTM demonstrated the importance of evaluating different approaches rather than assuming that a more complex architecture will always perform better.
+## Project Structure
+
+sentiment-analysis/
+│
+├── data/
+│   └── IMDB_Dataset.csv
+│
+├── notebooks/
+│   └── sentiment_analysis.ipynb
+│
+├── README.md
+├── requirements.txt
+└── .gitignore
