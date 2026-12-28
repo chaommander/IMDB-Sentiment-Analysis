@@ -157,14 +157,15 @@ and execution steps.
 
 ## Project Structure
 
+```text
 sentiment-analysis/
-│
 ├── data/
 │   └── IMDB_Dataset.csv
-│
 ├── notebooks/
 │   └── sentiment_analysis.ipynb
-│
 ├── README.md
+├── requirements.txt
+└── .gitignore
+```
 ├── requirements.txt
 └── .gitignore
