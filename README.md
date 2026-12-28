@@ -167,3 +167,23 @@ sentiment-analysis/
 ├── requirements.txt
 └── .gitignore
 ```
+## Setup
+
+Install the dependencies:
+
+```bash
+pip install -r requirements.txt
+python -m spacy download en_core_web_sm
+pip install jupyter
+```
+
+### Running the Notebook
+
+From the project root, navigate to the `notebooks` directory:
+
+```bash
+cd notebooks
+jupyter notebook
+```
+
+Open `sentiment_analysis.ipynb` and run the cells from top to bottom.
